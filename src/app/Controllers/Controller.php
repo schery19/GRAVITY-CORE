@@ -83,7 +83,7 @@ class Controller {
 	 * 
 	 * @throws RenderException Si la vue ou le gabarit est introuvable
 	 */
-	public function renderView(string $path, string $layout = null, array $data = null) {
+	public function renderView(string $path, ?string $layout = null, ?array $data = null) {
 
 		if(!is_string($path)) {
 			throw new RenderException("No view found for {$_SERVER['REQUEST_METHOD']} {$_SERVER['REQUEST_URI']} route");
@@ -135,7 +135,7 @@ class Controller {
 	 * 
 	 * @return mixed
 	 */
-	public function invoke(string $methodName, Router $router, $arguments = array()) {
+	public function invoke(string $methodName, Router $router, array $arguments = []) {
 
 		$this->router = $router;
 
@@ -156,19 +156,23 @@ class Controller {
 	 * 
 	 * @param string $name le nom de la route.
 	 * @param array $values valeurs des paramètres si l'url en contient
+	 * @param boolean $absolute si true, l'url resultant en entier
+	 * @param string $method méthode de la route, si non-spécifiée la méthode de la requête courante
 	 * 
 	 * @return string|null l'url
 	 * 
 	 * @throws BadMethodException|BadRequestException|NoRouteException
 	 */
-	public function route($name, $values = array(), $absolute = false) {
+	public function route(string $name, array $values = [], bool $absolute = false, ?string $method = null) {
 
 		$found = false;
 
-		if(!isset($this->router->getRoutes()[$_SERVER['REQUEST_METHOD']]))
-			throw new BadMethodException("Method {$_SERVER['REQUEST_METHOD']} not supported");
+		$method = $method ?? $_SERVER['REQUEST_METHOD']; 
 
-		foreach($this->router->getRoutes()[$_SERVER['REQUEST_METHOD']] as $r) {
+		if(!isset($this->router->getRoutes()[$method]))
+			throw new BadMethodException("Method {$method} not supported");
+
+		foreach($this->router->getRoutes()[$method] as $r) {
 			if($r->getName() == $name){
 				$r->matches($r->getPath());
 				$args = $r->getArguments($r->getMatches());

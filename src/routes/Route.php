@@ -111,7 +111,8 @@ class Route extends AbstractResource {
 			$args = $functionName->getParameters();
 
 			if(!is_array($this->action)) {
-				call_user_func_array($this->action, $args);
+				$args = $router->getCurrentRoute()->getParameters();
+				call_user_func_array($this->action, [$args]);
 				exit;
 			}
 			

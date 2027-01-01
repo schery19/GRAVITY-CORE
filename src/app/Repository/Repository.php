@@ -45,7 +45,7 @@ abstract class Repository {
 	 * 
 	 * @return array
 	*/
-	public static function findAll(array $columns = null, string $orderClause = null, string $orderArgs = null, int $limit = null, int $offset = null) {
+	public static function findAll(?array $columns = null, ?string $orderClause = null, ?string $orderArgs = null, ?int $limit = null, ?int $offset = null) {
 
 		static::validEntity();
 		
@@ -141,7 +141,7 @@ abstract class Repository {
 	 * 
 	 * @throws ControllerException
   	*/
-	  public static function findWhere(array $whereColums, array $values, string $orderClause = null, string $orderArgs = null, int $limit = null, int $offset = null) {
+	  public static function findWhere(array $whereColums, array $values, ?string $orderClause = null, ?string $orderArgs = null, ?int $limit = null, ?int $offset = null) {
 
 		static::validEntity();
 
@@ -186,7 +186,7 @@ abstract class Repository {
 	 * Retourne un tableau d'entités si toutes les conditions ont été vérifiées
 	 * Retourne un tableau vide si aucune donnée n'a été trouvée
 	 * 
-	 * @param array $whereColums colonnes sur lesquelles les conditions ont été posées
+	 * @param array $columns colonnes sur lesquelles les conditions ont été posées
 	 * @param array $values valeurs colonnes conditionnées
 	 * @param string|null $orderClause Colonnes à ordonner
 	 * @param string|null $orderArgs type d'ordonancement (ASC ou DESC)
@@ -202,10 +202,10 @@ abstract class Repository {
 		array $values,
 		array $operators,
 		array $logicalOperators = [], // Ajout de ce paramètre pour les opérateurs logiques
-		string $orderClause = null,
-		string $orderArgs = null,
-		int $limit = null,
-		int $offset = null
+		?string $orderClause = null,
+		?string $orderArgs = null,
+		?int $limit = null,
+		?int $offset = null
 	) {
 		static::validEntity();
 		static::getDatabase();
@@ -289,7 +289,7 @@ abstract class Repository {
 	 * 
 	 * @throws ControllerException
   	*/
-	public static function findOrWhere(array $whereColums, array $values, string $orderClause = null, string $orderArgs = null, int $limit = null, int $offset = null) {
+	public static function findOrWhere(array $whereColums, array $values, ?string $orderClause = null, ?string $orderArgs = null, ?int $limit = null, ?int $offset = null) {
 
 		static::validEntity();
 
@@ -343,7 +343,7 @@ abstract class Repository {
 	 * 
 	 * @throws ControllerException
 	*/
-	public static function fromQuery(string $req, array $values = array(), string $orderClause = null, string $orderArgs = null, int $limit = null, int $offset = null) {
+	public static function fromQuery(string $req, array $values = [], ?string $orderClause = null, ?string $orderArgs = null, ?int $limit = null, ?int $offset = null) {
 
 		static::validEntity();
 
@@ -512,7 +512,7 @@ abstract class Repository {
 
 			if($entity->toArray() != $oldEntity->toArray()) {
 				if(in_array('updated_at', static::getColumns())) {
-					$entity->updated_at = static::currentDateTime();
+					$entity->setAttribute('updated_at', static::currentDateTime());
 				}
 			}
 
@@ -523,9 +523,10 @@ abstract class Repository {
 			$updateFields = [];
 			foreach ($dataArray as $column => $value) {
 
-				if(!in_array($column, static::getColumns()))
-					throw new BadRequestException("{$column} field unkown");
-					
+				if(!in_array($column, static::getColumns())) {
+					unset($dataArray[$column]);
+					continue;
+				}
 
 				$updateFields[] = "{$column} = ?";
 			}
@@ -552,12 +553,12 @@ abstract class Repository {
 	/**
 	 * Effectuer votre propre requete personnalisée pour obtenir une ressource
 	 * 
-	 * @param string $sql votre requete
+	 * @param string $req votre requete
 	 * @param array $values vos données si vous utilisez une requete préparée
 	 * 
 	 * @return array
 	*/
-	public static function rawQuery(string $req, array $values = array()) {
+	public static function rawQuery(string $req, array $values = []) {
 
 		$req = static::getDatabase()->query($req, $values, \PDO::FETCH_ASSOC);
 
@@ -580,7 +581,7 @@ abstract class Repository {
 	/**
 	 * Effectuer une correspondance entre la requête spécifiée et l'entité dont le repository est responsable
 	 * 
-	 * @param string $values la requete
+	 * @param string $req la requete
 	 * 
 	 * @throws ControllerException
 	 */

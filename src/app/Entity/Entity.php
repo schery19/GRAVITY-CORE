@@ -12,7 +12,7 @@ use Gravity\Core\App\Resources\AbstractResource;
 
 abstract class Entity extends AbstractResource {
 
-    	protected $id;
+	protected $id;
 
 	protected $data;
 
@@ -120,6 +120,18 @@ abstract class Entity extends AbstractResource {
 		$this->id = $id;
 		return $this;
 	}
+	
+
+	/**
+	 * @param string $attr_name
+	 * @param mixed $value
+	 * @return self
+	 */
+	public function setAttribute(string $attr_name, $value = null) {
+        $this->$attr_name = $value;
+
+        return $this;
+    }
 
 
 	public function __get($name) {

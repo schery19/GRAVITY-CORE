@@ -7,6 +7,7 @@
 namespace Gravity\Core\App\Resources;
 
 
+use Closure;
 use Gravity\Core\App\ResourceArray;
 
 
@@ -81,7 +82,7 @@ abstract class AbstractResource implements ResourceArray {
 
 
 
-    public static function loadEntity(array $data, string $class, \Closure $callbackMissed = null) {
+    public static function loadEntity(array $data, string $class, ?Closure $callbackMissed = null) {
 
         $splitClass = explode('\\', $class);
 
@@ -96,7 +97,7 @@ abstract class AbstractResource implements ResourceArray {
                 if(!in_array($attr, $entity->getRequiredColumns()))
                     continue;
                 
-                if(!is_null($callbackMissed))
+                if($callbackMissed != null)
                     $callbackMissed($attr);
 
             }
